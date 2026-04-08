@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemoryTrail v11</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <div class="eyebrow">memory-based adventure builder</div>
+          <h1>MemoryTrail <span>v11</span></h1>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-view="home">Hjem</button>
+        <button class="nav-btn" data-view="routes">Løyper</button>
+        <button class="nav-btn" data-view="builder">Bygger</button>
+        <button class="nav-btn" data-view="play">Spill av</button>
+        <button class="nav-btn" data-view="moments">Memory bank</button>
+        <button class="nav-btn" data-view="reminders">Påminnelser</button>
+        <button class="nav-btn" data-view="scoreboard">Scoreboard</button>
+        <button class="nav-btn" data-view="data">Data</button>
+      </nav>
+      <div class="sidebar-card">
+        <p class="sidebar-title">Hva er nytt i v11?</p>
+        <ul class="compact-list muted">
+          <li>Templates og hurtigstart</li>
+          <li>Memory bank for minner og idéer</li>
+          <li>Deling via kode / JSON</li>
+          <li>Bedre play mode og teamscore</li>
+          <li>Mer app-aktig design</li>
+        </ul>
+      </div>
+    </aside>
+    <main class="main">
+      <section class="view active" id="view-home">
+        <header class="hero card">
+          <div>
+            <p class="eyebrow">planlegg små eventyr som betyr noe</p>
+            <h2>Lag date-løyper, bursdagsrunder og personlige spor bygget rundt minner, steder og små overraskelser.</h2>
+            <p class="muted large">MemoryTrail v11 er en lokal prototype du kan legge på GitHub, åpne i nettleseren og bygge videre på. Alt lagres lokalt.</p>
+            <div class="hero-actions">
+              <button class="primary" data-goto="builder">Lag ny løype</button>
+              <button class="ghost" data-goto="routes">Se løyper</button>
+            </div>
+          </div>
+          <div class="hero-grid">
+            <div class="mini-card"><span>❤️</span><strong>Date</strong><small>Romantiske stopp og små hint</small></div>
+            <div class="mini-card"><span>🎂</span><strong>Bursdag</strong><small>Feiring med oppgaver</small></div>
+            <div class="mini-card"><span>🧠</span><strong>Minner</strong><small>Knytt steder til historier</small></div>
+            <div class="mini-card"><span>🍻</span><strong>Pub-til-pub</strong><small>Teamscore og tidtaking</small></div>
+          </div>
+        </header>
+        <section class="grid two">
+          <article class="card">
+            <div class="section-head"><h3>Rask oversikt</h3></div>
+            <div id="quickStats" class="stats-grid"></div>
+          </article>
+          <article class="card">
+            <div class="section-head"><h3>Snarveier</h3></div>
+            <div class="stack">
+              <button class="secondary wide" id="templateDateBtn">Start fra date-template</button>
+              <button class="secondary wide" id="templateBirthdayBtn">Start fra bursdag-template</button>
+              <button class="secondary wide" id="templatePubBtn">Start fra pub-template</button>
+              <button class="ghost wide" id="randomPromptBtn">Gi meg en idé</button>
+              <div id="promptCard" class="note"></div>
+            </div>
+          </article>
+        </section>
+        <section class="grid two">
+          <article class="card">
+            <div class="section-head"><h3>Kommende påminnelser</h3></div>
+            <div id="upcomingReminders" class="stack"></div>
+          </article>
+          <article class="card">
+            <div class="section-head"><h3>Siste minner</h3></div>
+            <div id="latestMoments" class="stack"></div>
+          </article>
+        </section>
+      </section>
+      <section class="view" id="view-routes">
+        <div class="card sticky-head">
+          <div class="section-head no-margin">
+            <div>
+              <p class="eyebrow">løyper</p>
+              <h2>Alle MemoryTrail-løyper</h2>
+            </div>
+            <button class="primary" data-goto="builder">Ny løype</button>
+          </div>
+          <div class="toolbar-grid">
+            <input id="routeSearch" placeholder="Søk på tittel, by eller type" />
+            <select id="routeFilterCategory">
+              <option value="Alle">Alle typer</option>
+              <option>Date</option>
+              <option>Bursdag</option>
+              <option>Pub-til-pub</option>
+              <option>Eventyr</option>
+            </select>
+          </div>
+        </div>
+        <div id="routesList" class="routes-grid"></div>
+      </section>
+      <section class="view" id="view-builder">
+        <div class="grid two-builder">
+          <article class="card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">løypebygger</p>
+                <h2>Lag eller rediger løype</h2>
+              </div>
+              <div class="actions-row">
+                <button class="ghost" id="newRouteBtn" type="button">Nullstill</button>
+                <button class="secondary" id="fillTemplateBtn" type="button">Bruk template</button>
+              </div>
+            </div>
+            <form id="routeForm" class="form stack">
+              <input type="hidden" id="routeId" />
+              <div class="grid two">
+                <label><span>Tittel</span><input id="routeTitle" required placeholder="F.eks. Kvelden da vi møttes" /></label>
+                <label><span>Type</span><select id="routeCategory"><option>Date</option><option>Bursdag</option><option>Pub-til-pub</option><option>Eventyr</option></select></label>
+              </div>
+              <label><span>Kort beskrivelse</span><textarea id="routeDescription" rows="3" placeholder="Hva er opplevelsen, og hvorfor betyr den noe?"></textarea></label>
+              <div class="grid three">
+                <label><span>By / område</span><input id="routeCity" placeholder="Bergen, Oslo, Asker ..." /></label>
+                <label><span>Vanskelighetsgrad</span><select id="routeDifficulty"><option>Lett</option><option>Middels</option><option>Vanskelig</option></select></label>
+                <label><span>Estimert tid</span><input id="routeDuration" placeholder="f.eks. 2 timer" /></label>
+              </div>
+              <div class="grid two">
+                <label><span>Dekningsbilde (URL)</span><input id="routeCover" placeholder="https://..." /></label>
+                <label><span>Mood / tema</span><input id="routeMood" placeholder="Romantisk, nostalgisk, morsom ..." /></label>
+              </div>
+              <div class="section-head compact">
+                <h3>Stopp i løypen</h3>
+                <button type="button" class="secondary" id="addStepBtn">Legg til stopp</button>
+              </div>
+              <div id="stepsContainer" class="stack"></div>
+              <div class="actions-row wrap">
+                <button class="primary" type="submit">Lagre løype</button>
+                <button class="ghost" type="button" id="previewBuilderBtn">Forhåndsvis kart</button>
+                <button class="ghost" type="button" id="exportSingleRouteBtn">Kopier delingskode</button>
+              </div>
+            </form>
+          </article>
+          <article class="card">
+            <div class="section-head"><div><p class="eyebrow">kart</p><h2>Forhåndsvisning</h2></div><span class="pill">Klikk i kartet for koordinater</span></div>
+            <div id="builderMap" class="map"></div>
+            <div class="grid two compact-grid"><div class="note">Tips: Klikk først i et stopp-felt, så i kartet.</div><div class="note">Ruten tegnes automatisk når stoppene har koordinater.</div></div>
+          </article>
+        </div>
+      </section>
+      <section class="view" id="view-play">
+        <div class="grid two-builder">
+          <article class="card">
+            <div class="section-head"><div><p class="eyebrow">spill av</p><h2>Gå løypen steg for steg</h2></div><button class="ghost" id="resetPlayBtn">Nullstill økt</button></div>
+            <div class="stack">
+              <div class="grid two"><label><span>Velg løype</span><select id="playRouteSelect"></select></label><label><span>Team / navn</span><input id="teamNameInput" placeholder="F.eks. Hallvard & Therese" /></label></div>
+              <div class="play-toolbar"><button class="primary" id="startRouteBtn">Start løype</button><button class="secondary" id="nextStepBtn">Neste stopp</button><button class="ghost" id="revealHintBtn">Vis hint</button><button class="ghost" id="completeRouteBtn">Fullfør og lagre score</button></div>
+              <div class="timer-card"><div><small>Timer</small><strong id="timerDisplay">00:00:00</strong></div><div><small>Stopp fullført</small><strong id="progressDisplay">0 / 0</strong></div><div><small>Score</small><strong id="scoreDisplay">0</strong></div></div>
+              <div id="currentStepCard" class="feature-card empty">Velg en løype og trykk start.</div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="section-head"><div><p class="eyebrow">kart</p><h2>Aktiv rute</h2></div><span class="pill">Blå = rute · Gull = aktivt stopp</span></div>
+            <div id="playMap" class="map"></div>
+          </article>
+        </div>
+      </section>
+      <section class="view" id="view-moments">
+        <div class="grid two-builder">
+          <article class="card">
+            <div class="section-head"><div><p class="eyebrow">memory bank</p><h2>Lagre minner og idéer</h2></div></div>
+            <form id="momentForm" class="stack">
+              <input type="hidden" id="momentId" />
+              <div class="grid two"><label><span>Tittel</span><input id="momentTitle" required placeholder="Første kyss på bryggen" /></label><label><span>Dato</span><input id="momentDate" type="date" /></label></div>
+              <div class="grid two"><label><span>Person / relasjon</span><input id="momentPerson" placeholder="Kjæreste, venn, datter ..." /></label><label><span>Sted</span><input id="momentPlace" placeholder="Bergen sentrum" /></label></div>
+              <label><span>Historie / notat</span><textarea id="momentStory" rows="4" placeholder="Hva skjedde, og hvordan kan dette brukes i en løype?"></textarea></label>
+              <div class="actions-row wrap"><button class="primary" type="submit">Lagre minne</button><button class="ghost" type="button" id="useMomentInBuilderBtn">Bruk i løypebygger</button></div>
+            </form>
+          </article>
+          <article class="card"><div class="section-head"><div><p class="eyebrow">lagrede minner</p><h2>Bank</h2></div></div><div id="momentsList" class="stack"></div></article>
+        </div>
+      </section>
+      <section class="view" id="view-reminders">
+        <div class="grid two-builder">
+          <article class="card">
+            <div class="section-head"><div><p class="eyebrow">påminnelser</p><h2>Datoer som betyr noe</h2></div></div>
+            <form id="reminderForm" class="stack">
+              <input type="hidden" id="reminderId" />
+              <div class="grid two"><label><span>Tittel</span><input id="reminderTitle" required placeholder="Valentinsdag" /></label><label><span>Dato</span><input id="reminderDate" type="date" required /></label></div>
+              <label><span>Notat</span><textarea id="reminderNote" rows="3" placeholder="Hva bør appen minne deg på?"></textarea></label>
+              <button class="primary" type="submit">Lagre påminnelse</button>
+            </form>
+          </article>
+          <article class="card"><div class="section-head"><div><p class="eyebrow">liste</p><h2>Kommende datoer</h2></div></div><div id="remindersList" class="stack"></div></article>
+        </div>
+      </section>
+      <section class="view" id="view-scoreboard">
+        <div class="card"><div class="section-head"><div><p class="eyebrow">scoreboard</p><h2>Beste tider og poeng</h2></div></div><div id="scoresList" class="stack"></div></div>
+      </section>
+      <section class="view" id="view-data">
+        <div class="grid two-builder">
+          <article class="card">
+            <div class="section-head"><div><p class="eyebrow">data</p><h2>Eksport, import og deling</h2></div></div>
+            <div class="stack">
+              <button class="primary wide" id="exportAllBtn">Eksporter alt til JSON</button>
+              <label class="file-box"><span>Importer JSON-fil</span><input id="importFile" type="file" accept="application/json" /></label>
+              <textarea id="shareCodeArea" rows="7" placeholder="Her kan du lime inn delingskode for én løype eller hele app-data."></textarea>
+              <div class="actions-row wrap"><button class="secondary" id="importShareCodeBtn">Importer kode</button><button class="ghost" id="copyAllStateBtn">Kopier all data som kode</button></div>
+            </div>
+          </article>
+          <article class="card"><div class="section-head"><div><p class="eyebrow">om</p><h2>README / neste steg</h2></div></div><div class="stack muted"><p>Dette er en ren frontend-prototype. Ingen backend, innlogging eller database er lagt inn ennå.</p><p>Neste naturlige steg er Firebase/Supabase for lagring, ekte delbar lenke, brukerkontoer og push-påminnelser.</p><p>Passer fint til GitHub Pages: legg repoet på GitHub og aktiver <strong>Pages</strong>.</p></div></article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <template id="stepTemplate">
+    <article class="step-card card-lite">
+      <div class="section-head compact no-margin"><h3>Stopp <span class="step-number">1</span></h3><button type="button" class="danger remove-step">Fjern</button></div>
+      <div class="grid two"><label><span>Tittel</span><input class="step-title" placeholder="F.eks. Bryggen" /></label><label><span>Oppgave</span><input class="step-task" placeholder="Finn en ledetråd" /></label></div>
+      <label><span>Beskrivelse</span><textarea class="step-description" rows="2" placeholder="Hva skjer på dette stoppet?"></textarea></label>
+      <label><span>Hint</span><textarea class="step-hint" rows="2" placeholder="Et lite hint"></textarea></label>
+      <div class="grid three"><label><span>Lat</span><input class="step-lat" type="number" step="any" /></label><label><span>Lng</span><input class="step-lng" type="number" step="any" /></label><label><span>Poeng</span><input class="step-points" type="number" min="0" value="100" /></label></div>
+      <div class="grid two"><label><span>Bilde (URL eller opplasting)</span><input class="step-image" placeholder="https://..." /></label><label class="file-box"><span>Lokalt bilde</span><input class="step-file" type="file" accept="image/*" /></label></div>
+      <label><span>Video URL</span><input class="step-video" placeholder="https://youtube.com/..." /></label>
+      <div class="step-preview muted">Ingen bildepreview enda.</div>
+    </article>
+  </template>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
